@@ -1,0 +1,41 @@
+{% extends 'forum/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Категории форума</h1>
+    
+    <!-- Если не зарегистрирован, создать нельзя -->
+    {% if user.is_authenticated %}
+        <a href="{% url 'create_category' %}" class="btn btn-success">+ Создать категорию</a>
+    {% else %}
+        <a href="{% url 'register' %}" class="btn btn-success">+ Создать категорию</a>
+    {% endif %}
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for category in categories %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            {% if category.icon %}
+                <img src="{{ category.icon.url }}" class="card-img-top card-img-top-custom" alt="{{ category.title }}">
+            {% else %}
+                <div class="card-img-top card-img-top-custom bg-secondary d-flex align-items-center justify-content-center text-white">
+                    <span>Нет изображения</span>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ category.title }}</h5>
+                <p class="card-text">{{ category.description|truncatewords:20 }}</p>
+                <!-- Ссылка на просмотр категории -->
+                <a href="{% url 'category_detail' category.pk %}" class="btn btn-primary btn-sm">Перейти в обсуждения</a>
+            </div>
+            <div class="card-footer text-muted">
+                Создано: {{ category.created_at|date:"d.m.Y H:i" }}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>Категорий пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}

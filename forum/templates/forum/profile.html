@@ -1,0 +1,52 @@
+{% extends 'forum/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Левая колонка: Визитка -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow text-center">
+            <div class="card-body">
+                <!-- Аватарка -->
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" class="rounded-circle img-thumbnail mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                    <!-- Если аватарки нет, заглушка -->
+                    <img src="https://via.placeholder.com/150" class="rounded-circle img-thumbnail mb-3">
+                {% endif %}
+                
+                <h3>{{ user.username }}</h3>
+                <p class="text-muted">{{ user.email }}</p>
+                
+                <hr>
+                <div class="text-start">
+                    <p><strong>Имя:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+                    <p><strong>Дата рождения:</strong> {{ user.birth_date|default:"Не указана" }}</p>
+                    <p><strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Правая колонка: Редактирование -->
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Редактировать профиль</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ u_form.as_p }}
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        
+                        <!-- Ссылка на смену пароля -->
+                        <a href="{% url 'password_change' %}" class="btn btn-outline-danger btn-sm">Сменить пароль</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

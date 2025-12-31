@@ -1,0 +1,110 @@
+{% extends 'forum/base.html' %}
+
+{% block content %}
+<!-- Навигация -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'category_detail' post.category.pk %}">{{ post.category.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ post.title }}</li>
+    </ol>
+</nav>
+
+<!-- Пост -->
+<div class="card mb-4 shadow-sm border-primary">
+    <div class="card-header d-flex justify-content-between align-items-center bg-light">
+        <div class="d-flex align-items-center gap-2">
+            {% if post.author.avatar %}
+                <img src="{{ post.author.avatar.url }}" class="rounded-circle" width="30" height="30">
+            {% endif %}
+            <strong>{{ post.author.username }}</strong>
+            <span class="text-muted small">| {{ post.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        
+        <!-- Удаление поста (автор или админ) -->
+        {% if user == post.author or user.is_superuser %}
+            <a href="{% url 'delete_post' post.pk %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Удалить пост?')">Удалить пост</a>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <h3 class="card-title">{{ post.title }}</h3>
+        <p class="card-text fs-5" style="white-space: pre-wrap;">{{ post.text }}</p>
+        <hr>
+        <!-- отображаем лайки -->
+        <div class="text-end">
+             {% if user.is_authenticated %}
+                <form action="{% url 'like_post' post.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    {% if user in post.likes.all %}
+                        <button type="submit" class="btn btn-sm btn-danger">❤ Не нравится ({{ post.total_likes }})</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">❤ Нравится ({{ post.total_likes }})</button>
+                    {% endif %}
+                </form>
+             {% else %}
+                <span class="text-muted">❤ {{ post.total_likes }}</span>
+             {% endif %}
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Комментарии ({{ comments.count }})</h4>
+
+<!-- Список комментариев -->
+{% for comment in comments %}
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <div class="d-flex justify-content-between">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                {% if comment.author.avatar %}
+                    <img src="{{ comment.author.avatar.url }}" class="rounded-circle" width="25" height="25">
+                {% endif %}
+                <strong>{{ comment.author.username }}</strong>
+                <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+            </div>
+            
+            {% if user == comment.author or user.is_superuser %}
+                <a href="{% url 'delete_comment' comment.pk %}" class="text-danger small text-decoration-none" onclick="return confirm('Удалить комментарий?')">✕ Удалить</a>
+            {% endif %}
+        </div>
+        <p class="card-text mb-1">{{ comment.text }}</p>
+        <!-- отображаем лайки -->
+        <div class="text-end mt-2">
+             {% if user.is_authenticated %}
+                <form action="{% url 'like_post' post.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    {% if user in post.likes.all %}
+                        <button type="submit" class="btn btn-sm btn-danger">❤ Не нравится ({{ post.total_likes }})</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">❤ Нравится ({{ post.total_likes }})</button>
+                    {% endif %}
+                </form>
+             {% else %}
+                <span class="text-muted">❤ {{ post.total_likes }}</span>
+             {% endif %}
+        </div>
+    </div>
+</div>
+{% empty %}
+<p class="text-muted">Комментариев пока нет. Напишите первый!</p>
+{% endfor %}
+
+<!-- Форма комментария -->
+{% if user.is_authenticated %}
+    <div class="card bg-light mt-4">
+        <div class="card-body">
+            <h5 class="card-title">Оставить комментарий</h5>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary mt-2">Отправить</button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <a href="{% url 'login' %}">Войдите</a>, чтобы оставлять комментарии.
+    </div>
+{% endif %}
+
+{% endblock %}
