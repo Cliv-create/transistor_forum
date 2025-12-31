@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from .models import CustomUser, Category, Post, Comment
 
-# 1. Registration
+# Registration
 class UserRegisterForm(UserCreationForm):
     birth_date = forms.DateField(
         label="Дата рождения", 
@@ -25,7 +25,7 @@ class UserRegisterForm(UserCreationForm):
             if 'class' not in self.fields[field].widget.attrs:
                 self.fields[field].widget.attrs['class'] = 'form-control'
 
-# 2. Profile Update Form
+# Update profile
 class UserUpdateForm(forms.ModelForm):
     birth_date = forms.DateField(
         label="Дата рождения",
@@ -41,7 +41,7 @@ class UserUpdateForm(forms.ModelForm):
         for field in self.fields:
             self.fields[field].widget.attrs['class'] = 'form-control'
 
-# 3. Category Creation
+# Category Creation
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
@@ -57,7 +57,7 @@ class CategoryForm(forms.ModelForm):
             'icon': 'Иконка (необязательно)'
         }
 
-# 4. Post Creation
+# Post Creation
 class PostForm(forms.ModelForm):
     class Meta:
         model = Post
@@ -71,7 +71,7 @@ class PostForm(forms.ModelForm):
             'text': 'Содержание'
         }
 
-# 5. Comment Creation
+# Comment Creation
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
